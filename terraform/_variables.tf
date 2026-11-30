@@ -196,6 +196,12 @@ variable "hrs_aks_source_address_prefixes" {
   default     = []
 }
 
+variable "darts_aks_source_address_prefixes" {
+  type        = list(string)
+  description = "(Required) IP addresses of Darts AKS"
+  default     = []
+}
+
 variable "dev_source_address_prefixes" {
   type = string
 }
