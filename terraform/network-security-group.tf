@@ -107,6 +107,18 @@ module "nsg" {
       protocol                     = "Tcp"
       source_address_prefixes      = var.hrs_aks_source_address_prefixes
       source_port_range            = "*"
+    },
+    {
+      access                       = "Allow"
+      description                  = "Allow HTTPS from Darts AKS Subnets"
+      destination_address_prefixes = azurerm_network_interface.wowza_nic.*.private_ip_address
+      destination_port_range       = "443"
+      direction                    = "Inbound"
+      name                         = "Allow_Darts_AKS_HTTPS"
+      priority                     = 1900
+      protocol                     = "Tcp"
+      source_address_prefixes      = var.darts_aks_source_address_prefixes
+      source_port_range            = "*"
     }
   ]
 }

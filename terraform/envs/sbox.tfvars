@@ -65,6 +65,19 @@ hrs_aks_source_address_prefixes = [
   "10.50.80.0/20"  # cft-demo-vnet aks-01
 ]
 
+darts_aks_source_address_prefixes = [
+  "10.51.64.0/18",  # ss-demo-vnet aks-00
+  "10.51.80.0/20",  # ss-demo-vnet aks-01
+  "10.145.0.0/20",  # ss-dev-vnet aks-00
+  "10.145.16.0/20", # ss-dev-vnet aks-01
+  "10.143.0.0/20",  # ss-ithc-vnet aks-00
+  "10.143.16.0/20", # ss-ithc-vnet aks-01
+  "10.148.0.0/20",  # ss-stg-vnet aks-00
+  "10.148.16.0/20", # ss-stg-vnet aks-01
+  "10.141.0.0/20",  # ss-test-vnet aks-00
+  "10.141.16.0/20"  # ss-test-vnet aks-01
+]
+
 darts_environments = ["stg", "ithc", "test", "demo"]
 
 darts_principal_ids = {
