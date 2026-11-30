@@ -66,7 +66,7 @@ hrs_aks_source_address_prefixes = [
 ]
 
 darts_aks_source_address_prefixes = [
-  "10.51.64.0/18",  # ss-demo-vnet aks-00
+  "10.51.64.0/20",  # ss-demo-vnet aks-00
   "10.51.80.0/20",  # ss-demo-vnet aks-01
   "10.145.0.0/20",  # ss-dev-vnet aks-00
   "10.145.16.0/20", # ss-dev-vnet aks-01
