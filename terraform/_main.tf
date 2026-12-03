@@ -19,6 +19,12 @@ resource "azurerm_resource_group" "rg" {
   tags     = module.ctags.common_tags
 }
 
+resource "azurerm_resource_group" "pexip_rg" {
+  name     = "${local.service_name}-pexip-rg"
+  location = var.location
+  tags     = module.ctags.common_tags
+}
+
 #---------------------------------------------------
 # TODO: put these somewhere
 #---------------------------------------------------
