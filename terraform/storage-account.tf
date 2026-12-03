@@ -113,7 +113,7 @@ module "sa_pexip" {
 resource "azurerm_storage_management_policy" "sa_pexip" {
   count = var.env == "sbox" ? 1 : 0 # Only create in sbox
 
-  storage_account_id = module.sa_pexip.storageaccount_id
+  storage_account_id = module.sa_pexip[count.index].storageaccount_id
   rule {
     name    = "RecordingRetention"
     enabled = var.sa_policy_enabled
@@ -171,7 +171,7 @@ resource "azurerm_storage_management_policy" "pexip_sa" {
     name    = "RecordingRetention"
     enabled = var.sa_policy_enabled
     filters {
-      prefix_match = ["${local.main_container_name}/"]
+      prefix_match = ["${local.crime_container_name}/", "${local.cft_container_name}/", "${local.crime_car_container_name}/"]
       blob_types   = ["blockBlob"]
     }
     actions {
@@ -218,7 +218,7 @@ resource "azurerm_management_lock" "sa" {
 resource "azurerm_management_lock" "pexip_sa" {
   count = var.env == "prod" ? 1 : 0
 
-  name       = "resource-sa"
+  name       = "resource-pexip-sa"
   scope      = module.pexip_sa.storageaccount_id
   lock_level = "CanNotDelete"
   notes      = "Lock to prevent deletion of storage account"
