@@ -113,7 +113,7 @@ module "sa_pexip" {
 resource "azurerm_storage_management_policy" "sa_pexip" {
   #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
 
-  storage_account_id = module.sa_pexip[count.index].storageaccount_id
+  storage_account_id = module.sa_pexip.storageaccount_id
   rule {
     name    = "RecordingRetention"
     enabled = var.sa_policy_enabled
