@@ -73,7 +73,7 @@ resource "azurerm_storage_management_policy" "sa" {
 }
 
 module "sa_pexip" {
-  count = var.env == "sbox" ? 1 : 0 # Only create in sbox
+  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
 
   source = "git::https://github.com/hmcts/cnp-module-storage-account.git?ref=master"
 
@@ -111,7 +111,7 @@ module "sa_pexip" {
 }
 
 resource "azurerm_storage_management_policy" "sa_pexip" {
-  count = var.env == "sbox" ? 1 : 0 # Only create in sbox
+  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
 
   storage_account_id = module.sa_pexip[count.index].storageaccount_id
   rule {
