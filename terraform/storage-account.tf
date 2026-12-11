@@ -72,69 +72,69 @@ resource "azurerm_storage_management_policy" "sa" {
   }
 }
 
-module "sa_pexip" {
-  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
+#module "sa_pexip" {
+#  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
+#
+#  source = "git::https://github.com/hmcts/cnp-module-storage-account.git?ref=master"
+#
+#  env = var.env
+#
+#  storage_account_name = "${replace(lower(local.service_name), "-", "")}pexipsa"
+#  common_tags          = module.ctags.common_tags
+#
+#  sa_subnets     = var.sa_allowed_subnets
+#  ip_rules       = var.sa_allowed_ips
+#  default_action = var.sa_default_action
+#
+#  resource_group_name = azurerm_resource_group.rg.name
+#  location            = azurerm_resource_group.rg.location
+#
+#  account_tier             = var.sa_account_tier
+#  account_kind             = var.sa_account_kind_pexip
+#  account_replication_type = var.sa_account_replication_type
+#  access_tier              = var.sa_access_tier
+#  retention_period         = var.retention_period
+#  containers = [
+#    {
+#      name        = local.crime_container_name
+#      access_type = "private"
+#    },
+#    {
+#      name        = local.cft_container_name
+#      access_type = "private"
+#    },
+#    {
+#      name        = local.crime_car_container_name
+#      access_type = "private"
+#    }
+#  ]
+#}
 
-  source = "git::https://github.com/hmcts/cnp-module-storage-account.git?ref=master"
-
-  env = var.env
-
-  storage_account_name = "${replace(lower(local.service_name), "-", "")}pexipsa"
-  common_tags          = module.ctags.common_tags
-
-  sa_subnets     = var.sa_allowed_subnets
-  ip_rules       = var.sa_allowed_ips
-  default_action = var.sa_default_action
-
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
-
-  account_tier             = var.sa_account_tier
-  account_kind             = var.sa_account_kind_pexip
-  account_replication_type = var.sa_account_replication_type
-  access_tier              = var.sa_access_tier
-  retention_period         = var.retention_period
-  containers = [
-    {
-      name        = local.crime_container_name
-      access_type = "private"
-    },
-    {
-      name        = local.cft_container_name
-      access_type = "private"
-    },
-    {
-      name        = local.crime_car_container_name
-      access_type = "private"
-    }
-  ]
-}
-
-resource "azurerm_storage_management_policy" "sa_pexip" {
-  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
-
-  storage_account_id = module.sa_pexip.storageaccount_id
-  rule {
-    name    = "RecordingRetention"
-    enabled = var.sa_policy_enabled
-    filters {
-      prefix_match = ["${local.main_container_name}/"]
-      blob_types   = ["blockBlob"]
-    }
-    actions {
-      base_blob {
-        delete_after_days_since_creation_greater_than = var.sa_recording_retention
-      }
-    }
-  }
-}
+#resource "azurerm_storage_management_policy" "sa_pexip" {
+#  #count = var.env == "sbox" ? 1 : 0 # Only create in sbox
+#
+#  storage_account_id = module.sa_pexip.storageaccount_id
+#  rule {
+#    name    = "RecordingRetention"
+#    enabled = var.sa_policy_enabled
+#    filters {
+#      prefix_match = ["${local.main_container_name}/"]
+#      blob_types   = ["blockBlob"]
+#    }
+#    actions {
+#      base_blob {
+#        delete_after_days_since_creation_greater_than = var.sa_recording_retention
+#      }
+#    }
+#  }
+#}
 
 module "pexip_sa" {
   source = "git::https://github.com/hmcts/cnp-module-storage-account.git?ref=master"
 
   env = var.env
 
-  storage_account_name = "${replace(lower(local.service_name), "-", "")}sapexip"
+  storage_account_name = "${replace(lower(local.service_name), "-", "")}pexipsa"
   common_tags          = module.ctags.common_tags
 
   sa_subnets     = var.sa_allowed_subnets
