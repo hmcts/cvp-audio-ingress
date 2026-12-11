@@ -61,7 +61,7 @@ steps:
         resourceGroupName: ${{ parameters.resourceGroup }}
         lockName: "${{ parameters.env }}-lock"
 
-  - task: TerraformCLI@0
+  - task: TerraformCLI@1
     displayName: Apply
     inputs:
       command: 'apply'

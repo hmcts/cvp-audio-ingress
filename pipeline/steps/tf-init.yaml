@@ -24,7 +24,7 @@ parameters:
 steps:
 
   - ${{ if eq(parameters.useBackend, true)}}:
-    - task: TerraformCLI@0
+    - task: TerraformCLI@1
       displayName: 'Terraform init'
       inputs:
         command: 'init'
@@ -40,7 +40,7 @@ steps:
         backendAzureRmKey: '${{ parameters.locationEng }}/${{ parameters.env }}/application/01-${{ parameters.product }}-audio-ingress/terraform.tfstate'
 
   - ${{ if eq(parameters.useBackend, false)}}:
-    - task: TerraformCLI@0
+    - task: TerraformCLI@1
       displayName: 'Terraform init'
       inputs:
         command: 'init'
