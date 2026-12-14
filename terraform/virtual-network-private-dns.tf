@@ -59,3 +59,24 @@ resource "azurerm_private_endpoint" "endpoint" {
   }
   tags = module.ctags.common_tags
 }
+
+#---------------------------------------------------
+# Private Endpoint - Pexip Storage Account
+#---------------------------------------------------
+
+resource "azurerm_private_endpoint" "endpoint" {
+  name = "${module.sa_pexip.storageaccount_name}-endpoint"
+
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+
+  subnet_id = azurerm_subnet.sn.id
+
+  private_service_connection {
+    name                           = "${module.sa_pexip.storageaccount_name}-scon"
+    private_connection_resource_id = module.sa_pexip.storageaccount_id
+    subresource_names              = ["Blob"]
+    is_manual_connection           = false
+  }
+  tags = module.ctags.common_tags
+}

@@ -58,7 +58,7 @@ resource "azurerm_user_assigned_identity" "mi_function" {
 resource "azurerm_role_assignment" "darts" {
   for_each = var.darts_principal_ids
 
-  scope                = module.sa.storageaccount_id
+  scope                = module.sa_pexip.storageaccount_id
   role_definition_name = "Storage Blob Data Reader"
   principal_id         = each.value
 }
