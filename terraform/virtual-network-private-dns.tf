@@ -40,6 +40,21 @@ resource "azurerm_private_dns_a_record" "sa_a_record" {
 }
 
 #---------------------------------------------------
+# DNS A record - PexipStorage account
+#---------------------------------------------------
+
+resource "azurerm_private_dns_a_record" "pexip_sa_a_record" {
+  provider = azurerm.shared-dns-zone
+
+  name                = module.sa_pexip.storageaccount_name
+  zone_name           = data.azurerm_private_dns_zone.blob.name
+  resource_group_name = "core-infra-intsvc-rg"
+  ttl                 = 300
+  records             = [azurerm_private_endpoint.endpoint.private_service_connection.0.private_ip_address]
+  tags                = module.ctags.common_tags
+}
+
+#---------------------------------------------------
 # Private Endpoint - Storage Account
 #---------------------------------------------------
 
@@ -64,10 +79,10 @@ resource "azurerm_private_endpoint" "endpoint" {
 # Private Endpoint - Pexip Storage Account
 #---------------------------------------------------
 
-resource "azurerm_private_endpoint" "endpoint" {
+resource "azurerm_private_endpoint" "pexip_endpoint" {
   name = "${module.sa_pexip.storageaccount_name}-endpoint"
 
-  resource_group_name = azurerm_resource_group.rg.name
+  resource_group_name = azurerm_resource_group.pexip_rg.name
   location            = azurerm_resource_group.rg.location
 
   subnet_id = azurerm_subnet.sn.id
