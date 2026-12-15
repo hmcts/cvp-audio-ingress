@@ -50,7 +50,7 @@ resource "azurerm_private_dns_a_record" "pexip_sa_a_record" {
   zone_name           = data.azurerm_private_dns_zone.blob.name
   resource_group_name = "core-infra-intsvc-rg"
   ttl                 = 300
-  records             = [azurerm_private_endpoint.endpoint.private_service_connection.0.private_ip_address]
+  records             = [azurerm_private_endpoint.pexip_endpoint.private_service_connection.0.private_ip_address]
   tags                = module.ctags.common_tags
 }
 
