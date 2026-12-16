@@ -1,0 +1,42 @@
+trigger:
+  - none
+pr:
+  - none
+
+resources:
+  repositories:
+    - repository: azTemplates
+      type: github
+      name: hmcts/azure-devops-templates
+      ref: master
+      endpoint: hmcts
+
+parameters:
+  - name: envs
+    displayName: Environments
+    type: object
+    values: ['sbox','stg']
+  
+
+variables:
+  - template: ./pipeline/variables/variables-common.yaml
+
+stages:
+
+  - template: pipeline/stages/build.yaml 
+
+  - ${{each env in parameters.envs}}:
+    - template: pipeline/stages/plan.yaml
+      parameters:
+        env: ${{env}}
+        ${{ if and(ne(env, 'prod'), eq(contains(lower(variables['Build.SourceBranch']), lower(variables.release_branch_prefix)), False )) }}: # not prod + not release
+          runStage: 'true'
+       
+
+          
+    - template: pipeline/stages/deploy.yaml
+      parameters:
+        env: ${{env}}
+        ${{ if and(ne(env, 'prod'), eq(contains(lower(variables['Build.SourceBranch']), lower(variables.release_branch_prefix)), False )) }}: # not prod + not release
+          runStage: 'true'
+        destroyInfra: true
