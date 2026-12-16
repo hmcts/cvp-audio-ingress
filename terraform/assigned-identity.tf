@@ -129,6 +129,27 @@ resource "azurerm_role_definition" "vm-status-control" {
 }
 
 #---------------------------------------------------
+# Role definition for CVP Pexip App Registration
+#---------------------------------------------------
+resource "azurerm_role_definition" "pexip-app-registration" {
+  name = "${var.product}-pexip-app-registration-${var.env}"
+
+  scope       = azurerm_resource_group.rg.id
+  description = "Custom Role for CVP Pexip App Registration to Read and Write to Storage Account"
+
+  permissions {
+    actions = [
+      "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+      "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
+    ]
+    not_actions = []
+  }
+  assignable_scopes = [
+    module.sa_pexip.storageaccount_id,
+  ]
+}
+
+#---------------------------------------------------
 # Assign VM role to identity
 #---------------------------------------------------
 resource "azurerm_role_assignment" "cvp-auto-acct-mi-role" {
