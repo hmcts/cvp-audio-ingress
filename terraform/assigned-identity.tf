@@ -134,18 +134,19 @@ resource "azurerm_role_definition" "vm-status-control" {
 resource "azurerm_role_definition" "pexip-app-registration" {
   name = "${var.product}-pexip-app-registration-${var.env}"
 
-  scope       = azurerm_resource_group.rg.id
+  scope       = azurerm_resource_group.pexip_rg.id
   description = "Custom Role for CVP Pexip App Registration to Read and Write to Storage Account"
 
   permissions {
-    actions = [
+    actions = []
+
+    data_actions = [
       "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
       "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
     ]
-    not_actions = []
   }
   assignable_scopes = [
-    module.sa_pexip.storageaccount_id,
+    azurerm_resource_group.pexip_rg.id
   ]
 }
 
