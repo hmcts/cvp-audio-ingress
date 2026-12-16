@@ -140,3 +140,11 @@ resource "azurerm_role_assignment" "cvp-auto-acct-mi-role" {
     azurerm_role_definition.vm-status-control # Required otherwise terraform destroy will fail
   ]
 }
+
+resource "azurerm_role_assignment" "darts_storage_blob_contributors" {
+  for_each = data.azuread_user.darts_storage_blob_contributors
+
+  scope                = module.sa_pexip.storageaccount_id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = each.value.object_id
+}
