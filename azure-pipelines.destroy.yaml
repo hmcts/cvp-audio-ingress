@@ -12,10 +12,13 @@ resources:
       endpoint: hmcts
 
 parameters:
-  - name: envs
-    displayName: Environments
-    type: object
-    values: ['sbox','stg']
+- name: environment
+  displayName: Wowza Environment
+  default: 'SBOX'
+  type: string
+  values:
+  - 'SBOX'
+  - 'STG'
   
 
 variables:
