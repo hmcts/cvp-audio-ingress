@@ -71,7 +71,7 @@ steps:
       GNP_CLIENT_SECRET: $(GlobalNetworkPeering.GNP_CLIENT_SECRET) 
       GNP_TENANT_ID: $(GlobalNetworkPeering.GNP_TENANT_ID) 
 
-  - task: TerraformCLI@0
+  - task: TerraformCLI@1
     displayName: 'Plan ${{parameters.env}}'
     inputs:
       command: 'plan'

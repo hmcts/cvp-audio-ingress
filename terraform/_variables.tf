@@ -196,6 +196,12 @@ variable "hrs_aks_source_address_prefixes" {
   default     = []
 }
 
+variable "darts_aks_source_address_prefixes" {
+  type        = list(string)
+  description = "(Required) IP addresses of Darts AKS"
+  default     = []
+}
+
 variable "dev_source_address_prefixes" {
   type = string
 }
@@ -272,13 +278,20 @@ variable "sa_access_tier" {
 
 variable "sa_account_kind" {
   type        = string
-  default     = "BlobStorage"
+  default     = "StorageV2"
   description = "Defines the Kind of account. Valid options are Storage, StorageV2 and BlobStorage. Changing this forces a new resource to be created. Defaults to BlobStorage."
 
   validation {
     condition     = can(regex("^(Storage|StorageV2|BlobStorage)$", var.sa_account_kind))
     error_message = "Invalid input, options: \"Storage\", \"StorageV2\", \"BlobStorage\"."
   }
+}
+
+variable "sa_account_kind_pexip" {
+  type        = string
+  default     = "StorageV2"
+  description = "Defines the Kind of account. Valid options are Storage, StorageV2 and BlobStorage. Changing this forces a new resource to be created. Defaults to BlobStorage."
+
 }
 
 variable "sa_account_tier" {
@@ -346,6 +359,21 @@ variable "retention_period" {
 }
 
 #---------------------------------------------------
+# App Service Plan settings
+#---------------------------------------------------
+variable "asp_sku_size" {
+  type        = string
+  default     = "FC1"
+  description = "App Service Plan SKU size. Defaults to \"FC1\"."
+}
+
+variable "asp_capacity" {
+  type        = number
+  default     = 1
+  description = "App Service Plan capacity. Defaults to 1."
+}
+
+#---------------------------------------------------
 # Automation Account settings
 #---------------------------------------------------
 
@@ -366,4 +394,22 @@ variable "automation_account_sku_name" {
 variable "dynatrace_tenant" {
   type        = string
   description = "Name Given To Dynatrace Tenant."
+}
+
+#---------------------------------------------------
+# DARTS Environments for MIs
+#---------------------------------------------------
+variable "darts_environments" {
+  type    = set(string)
+  default = ["stg"]
+}
+
+variable "darts_principal_ids" {
+  type    = map(string)
+  default = {}
+}
+
+variable "darts_storage_blob_contributors" {
+  type    = set(string)
+  default = []
 }

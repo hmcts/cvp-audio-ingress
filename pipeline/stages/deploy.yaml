@@ -90,7 +90,6 @@ stages:
               ${{ if ne(variables['Build.Reason'], 'PullRequest') }}:
                 value: $(Build.SourceBranch)
           steps:
-          
             - template: ../steps/az-get-vm-names.yaml
               parameters:
                 subscriptionName: ${{variables.subscriptionName}}
@@ -118,4 +117,3 @@ stages:
                 vmNames: $(getvmnames.vmListString)
                 vmRgName: "${{upper(variables.product)}}-RECORDINGS-${{upper(variables.env)}}-RG"
                 env: ${{variables.env}}
-                
