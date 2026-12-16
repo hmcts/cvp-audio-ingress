@@ -86,9 +86,3 @@ darts_principal_ids = {
   test = "e3b0ce09-718a-4875-946c-1b726162d5c3"
   demo = "368abf58-4c9d-42da-977d-981db124bc2e"
 }
-
-darts_storage_blob_contributors = [
-  "Eleanor.Love@HMCTS.NET",
-  "Francesca.Smith@HMCTS.NET",
-  "Nayana.Krishnan@HMCTS.NET"
-]
