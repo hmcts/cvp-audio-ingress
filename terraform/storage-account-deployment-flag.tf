@@ -11,11 +11,11 @@ resource "azurerm_storage_container" "deployment_details" {
 #---------------------------------------------------
 # Update flag text file with current date
 #---------------------------------------------------
-# resource "azurerm_storage_blob" "deployment_flag" {
-#   name = "deployment-flag.txt"
+resource "azurerm_storage_blob" "deployment_flag" {
+  name = "deployment-flag.txt"
 
-#   storage_account_name   = module.sa.storageaccount_name
-#   storage_container_name = azurerm_storage_container.deployment_details.name
-#   type                   = "Block"
-#   source_content         = timestamp()
-# }
+  storage_account_name   = module.sa.storageaccount_name
+  storage_container_name = azurerm_storage_container.deployment_details.name
+  type                   = "Block"
+  source_content         = timestamp()
+}
