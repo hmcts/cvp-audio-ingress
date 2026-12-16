@@ -12,7 +12,7 @@ resources:
       endpoint: hmcts
 
 parameters:
-- name: environment
+- name: envs
   displayName: Wowza Environment
   default: 'SBOX'
   type: string
