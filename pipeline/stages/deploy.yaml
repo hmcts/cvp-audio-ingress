@@ -84,12 +84,12 @@ stages:
                 done
               displayName: Verify recording function package
 
-             - template: templates\Azure\Storage\firewall-update.yaml@azTemplates
-               parameters:
-                 subscriptionName: ${{variables.subscriptionName}}
-                 resourceGroupName: "${{variables.product}}-recordings-${{variables.env}}-rg"
-                 storageAccountName: "${{variables.product}}recordings${{variables.env}}sa"
-                 action: Allow
+            - template: templates\Azure\Storage\firewall-update.yaml@azTemplates
+              parameters:
+                subscriptionName: ${{variables.subscriptionName}}
+                resourceGroupName: "${{variables.product}}-recordings-${{variables.env}}-rg"
+                storageAccountName: "${{variables.product}}recordings${{variables.env}}sa"
+                action: Allow
             - template: ../steps/tf-apply.yaml
               parameters:
                 subscriptionName: ${{variables.subscriptionName}}
