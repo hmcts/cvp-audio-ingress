@@ -1,45 +1,153 @@
-trigger:
-  - none
-pr:
-  - none
+trigger: none
+pr: none
 
-resources:
-  repositories:
-    - repository: azTemplates
-      type: github
-      name: hmcts/azure-devops-templates
-      ref: master
-      endpoint: hmcts
-
-parameters:
-- name: envs
-  displayName: Wowza Environment
-  default: 'SBOX'
-  type: string
-  values:
-  - 'SBOX'
-  - 'STG'
-  
-
-variables:
-  - template: ./pipeline/variables/variables-common.yaml
+pool:
+  vmImage: ubuntu-latest
 
 stages:
+  - stage: DestroyPlan
+    displayName: Plan CVP SBOX destruction
+    variables:
+      - template: pipeline/variables/variables-common.yaml
+      - template: pipeline/variables/variables-sbox.yaml
+    jobs:
+      - job: CreateDestroyPlan
+        displayName: Create SBOX destroy plan
+        steps:
+          - template: pipeline/steps/tf-install.yaml
+          - template: pipeline/steps/tf-init.yaml
+            parameters:
+              subscriptionName: ${{ variables.subscriptionName }}
+              env: ${{ variables.env }}
+              location: ${{ variables.location }}
+              locationEng: ${{ variables.locationEng }}
+              product: ${{ variables.product }}
+              useBackend: true
 
-  - template: pipeline/stages/build.yaml 
+          - task: AzureCLI@2
+            displayName: Get Log Analytics subscription ID
+            inputs:
+              azureSubscription: ${{ variables.subscriptionName }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                subscription_id="$(az account show --subscription "$(ws_sub_name)" --query id --output tsv)"
+                test -n "$subscription_id"
+                echo "##vso[task.setvariable variable=ws_sub_id]$subscription_id"
 
-  - ${{each env in parameters.envs}}:
-    - template: pipeline/stages/plan.yaml
-      parameters:
-        env: ${{env}}
-        ${{ if and(ne(env, 'prod'), eq(contains(lower(variables['Build.SourceBranch']), lower(variables.release_branch_prefix)), False )) }}: # not prod + not release
-          runStage: 'true'
-       
+          - task: AzureCLI@2
+            displayName: Get network peering credentials
+            inputs:
+              azureSubscription: GlobalNetworkPeering
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              inlineScript: |
+                set -euo pipefail
+                echo "##vso[task.setvariable variable=network_client_id;issecret=true]$servicePrincipalId"
+                echo "##vso[task.setvariable variable=network_client_secret;issecret=true]$servicePrincipalKey"
+                echo "##vso[task.setvariable variable=network_tenant_id;issecret=true]$tenantId"
 
-          
-    - template: pipeline/stages/deploy.yaml
-      parameters:
-        env: ${{env}}
-        ${{ if and(ne(env, 'prod'), eq(contains(lower(variables['Build.SourceBranch']), lower(variables.release_branch_prefix)), False )) }}: # not prod + not release
-          runStage: 'true'
-        destroyInfra: true
+          - bash: mkdir -p "$(Build.ArtifactStagingDirectory)/sbox-destroy"
+            displayName: Prepare destroy plan output
+
+          - task: TerraformCLI@1
+            displayName: Plan SBOX destruction
+            inputs:
+              command: plan
+              workingDirectory: $(System.DefaultWorkingDirectory)/terraform
+              environmentServiceName: ${{ variables.subscriptionName }}
+              commandOptions: >
+                -destroy
+                -var-file "$(Build.SourcesDirectory)/terraform/envs/shared.tfvars"
+                -var-file "$(Build.SourcesDirectory)/terraform/envs/sbox.tfvars"
+                -var "builtFrom=$(Build.Repository.Name)"
+                -var "ws_sub_id=$(ws_sub_id)"
+                -out="$(Build.ArtifactStagingDirectory)/sbox-destroy/sbox.destroy.tfplan"
+                -no-color
+                -input=false
+            env:
+              TF_VAR_network_client_id: $(network_client_id)
+              TF_VAR_network_client_secret: $(network_client_secret)
+              TF_VAR_network_tenant_id: $(network_tenant_id)
+
+          - bash: |
+              set -euo pipefail
+              terraform show -no-color \
+                "$(Build.ArtifactStagingDirectory)/sbox-destroy/sbox.destroy.tfplan" \
+                > "$(Build.ArtifactStagingDirectory)/sbox-destroy/sbox.destroy.txt"
+            workingDirectory: $(System.DefaultWorkingDirectory)/terraform
+            displayName: Save readable destroy plan
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish SBOX destroy plan
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/sbox-destroy
+              artifact: sbox-destroy-plan
+
+  - stage: DestroyApproval
+    displayName: Approve CVP SBOX destruction
+    dependsOn: DestroyPlan
+    jobs:
+      - job: WaitForApproval
+        displayName: Review the SBOX destroy plan
+        pool: server
+        timeoutInMinutes: 4320
+        steps:
+          - task: ManualValidation@0
+            timeoutInMinutes: 1440
+            inputs:
+              instructions: Review the sbox.destroy.txt file in the sbox-destroy-plan artifact. Approve only if all listed SBOX resources should be deleted.
+              onTimeout: reject
+
+  - stage: DestroyApply
+    displayName: Destroy CVP SBOX
+    dependsOn: DestroyApproval
+    variables:
+      - template: pipeline/variables/variables-common.yaml
+      - template: pipeline/variables/variables-sbox.yaml
+    jobs:
+      - job: ApplyDestroyPlan
+        displayName: Apply approved SBOX destroy plan
+        steps:
+          - template: pipeline/steps/tf-install.yaml
+          - template: pipeline/steps/tf-init.yaml
+            parameters:
+              subscriptionName: ${{ variables.subscriptionName }}
+              env: ${{ variables.env }}
+              location: ${{ variables.location }}
+              locationEng: ${{ variables.locationEng }}
+              product: ${{ variables.product }}
+              useBackend: true
+
+          - task: DownloadPipelineArtifact@2
+            displayName: Download approved SBOX destroy plan
+            inputs:
+              artifactName: sbox-destroy-plan
+              targetPath: $(Pipeline.Workspace)/sbox-destroy
+
+          - task: AzureCLI@2
+            displayName: Get network peering credentials
+            inputs:
+              azureSubscription: GlobalNetworkPeering
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              inlineScript: |
+                set -euo pipefail
+                echo "##vso[task.setvariable variable=network_client_id;issecret=true]$servicePrincipalId"
+                echo "##vso[task.setvariable variable=network_client_secret;issecret=true]$servicePrincipalKey"
+                echo "##vso[task.setvariable variable=network_tenant_id;issecret=true]$tenantId"
+
+          - task: TerraformCLI@1
+            displayName: Destroy CVP SBOX
+            inputs:
+              command: apply
+              workingDirectory: $(System.DefaultWorkingDirectory)/terraform
+              environmentServiceName: ${{ variables.subscriptionName }}
+              commandOptions: $(Pipeline.Workspace)/sbox-destroy/sbox.destroy.tfplan -no-color
+            env:
+              TF_VAR_network_client_id: $(network_client_id)
+              TF_VAR_network_client_secret: $(network_client_secret)
+              TF_VAR_network_tenant_id: $(network_tenant_id)
