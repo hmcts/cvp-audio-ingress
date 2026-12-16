@@ -1,3 +1,9 @@
+data "azuread_user" "darts_storage_blob_contributors" {
+  for_each = var.darts_storage_blob_contributors
+
+  user_principal_name = each.value
+}
+
 #---------------------------------------------------
 # User assigned Identity
 #---------------------------------------------------

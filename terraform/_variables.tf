@@ -408,3 +408,8 @@ variable "darts_principal_ids" {
   type    = map(string)
   default = {}
 }
+
+variable "darts_storage_blob_contributors" {
+  type    = set(string)
+  default = []
+}
