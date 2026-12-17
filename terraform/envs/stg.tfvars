@@ -78,6 +78,6 @@ darts_principal_ids = {
 darts_storage_blob_contributors = [
   "Eleanor.Love@HMCTS.NET",
   "Francesca.Smith@HMCTS.NET",
-  "Nayana.Krishnan@HMCTS.NET"
+  "Nayana.Krishnan@HMCTS.NET",
   "Colin.Clixby@justice.gov.uk"
 ]
