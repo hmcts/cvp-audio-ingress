@@ -413,3 +413,12 @@ variable "darts_storage_blob_contributors" {
   type    = set(string)
   default = []
 }
+
+#---------------------------------------------------
+# Pexip Environments for MIs
+#---------------------------------------------------
+
+variable "pexip_service_principal_object_id" {
+  type        = string
+  description = "Object ID of the Pexip service principal"
+}

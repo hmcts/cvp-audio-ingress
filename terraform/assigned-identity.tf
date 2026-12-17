@@ -150,6 +150,12 @@ resource "azurerm_role_definition" "pexip-app-registration" {
   ]
 }
 
+resource "azurerm_role_assignment" "pexip-app-registration" {
+  scope              = module.sa_pexip.storageaccount_id
+  role_definition_id = azurerm_role_definition.pexip-app-registration.role_definition_resource_id
+  principal_id       = var.pexip_service_principal_object_id
+}
+
 #---------------------------------------------------
 # Assign VM role to identity
 #---------------------------------------------------
