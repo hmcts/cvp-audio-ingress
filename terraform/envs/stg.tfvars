@@ -7,6 +7,7 @@ dns_resource_group            = "shared-services_stg_network_resource_group"
 address_space                 = "10.50.11.32/28"
 lb_IPaddress                  = "10.50.11.41"
 rtmps_source_address_prefixes = ["10.11.72.32/27", "10.49.72.32/27", "172.27.5.0/24"]
+pexip_service_principal_object_id = "86bccef8-43f5-4586-9206-015ed80b8930"
 ws_name                       = "hmcts-nonprod"
 ws_rg                         = "oms-automation"
 num_applications              = 3500
@@ -78,4 +79,5 @@ darts_storage_blob_contributors = [
   "Eleanor.Love@HMCTS.NET",
   "Francesca.Smith@HMCTS.NET",
   "Nayana.Krishnan@HMCTS.NET"
+  "Colin.Clixby@justice.gov.uk"
 ]
